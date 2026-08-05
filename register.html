@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Account | Animora EG</title>
+
+<link rel="icon" type="image/png" href="logo.png">
+
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="login.css">
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+
+<body>
+
+<div class="grid-bg"></div>
+
+<nav class="navbar">
+
+<div class="container nav-container">
+
+<div class="logo">
+ANIMORA <span>EG</span>
+</div>
+
+<ul class="nav-links">
+<li><a href="index.html">Home</a></li>
+<li><a href="shop.html">Shop</a></li>
+<li><a href="contact.html">Contact</a></li>
+</ul>
+
+<div class="nav-icons">
+<a href="cart.html" style="color:white;">
+<i class="fa-solid fa-cart-shopping"></i>
+</a>
+</div>
+
+</div>
+
+</nav>
+
+<section class="container login-page">
+
+<div class="login-card">
+
+<div class="login-left">
+
+<h5>JOIN ANIMORA</h5>
+
+<h1>
+Create Your
+<span>Account</span>
+</h1>
+
+<p>
+Join Animora EG to order premium
+3D printed products, track your
+orders and manage your profile.
+</p>
+
+</div>
+
+<div class="login-right">
+
+<h2>Register</h2>
+
+<form id="registerForm">
+
+<div class="input-box">
+<i class="fa-regular fa-user"></i>
+<input id="name" type="text" placeholder="Full Name" required>
+</div>
+
+<div class="input-box">
+<i class="fa-regular fa-envelope"></i>
+<input id="email" type="email" placeholder="Email Address" required>
+</div>
+
+<div class="input-box">
+<i class="fa-solid fa-phone"></i>
+<input id="phone" type="tel" placeholder="Phone Number" required>
+</div>
+
+<div class="input-box">
+<i class="fa-solid fa-lock"></i>
+<input id="password" type="password" placeholder="Password" required>
+</div>
+
+<div class="input-box">
+<i class="fa-solid fa-lock"></i>
+<input id="confirmPassword" type="password" placeholder="Confirm Password" required>
+</div>
+
+<button class="btn login-btn" type="submit">
+Create Account
+</button>
+
+</form>
+
+<div class="divider">
+<span>OR</span>
+</div>
+
+<button class="google-btn">
+<i class="fa-brands fa-google"></i>
+Continue with Google
+</button>
+
+<p class="register-link">
+Already have an account?
+<a href="login.html">Login</a>
+</p>
+
+</div>
+
+</div>
+
+</section>
+
+<script type="module">
+
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
+
+const supabase = createClient(
+
+"https://mpsltocppjctgnwfwgwh.supabase.co",
+
+"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1wc2x0b2NwcGpjdGdud2Z3Z3doIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE1NDc1NTMsImV4cCI6MjA5NzEyMzU1M30.RzQUfV3KuhfPXa4NvB5jpVOmbBc6fbwbIzSlhvERhcc"
+
+);
+
+document.getElementById("registerForm").addEventListener("submit", register);
+
+async function register(e){
+
+e.preventDefault();
+
+const full_name = document.getElementById("name").value.trim();
+const email = document.getElementById("email").value.trim();
+const phone = document.getElementById("phone").value.trim();
+const password = document.getElementById("password").value;
+const confirmPassword = document.getElementById("confirmPassword").value;
+
+if(password !== confirmPassword){
+
+alert("Passwords do not match");
+
+return;
+
+}
+
+const { data, error } = await supabase.auth.signUp({
+
+email,
+
+password,
+
+options:{
+
+data:{
+
+full_name,
+
+phone
+
+}
+
+}
+
+});
+
+if(error){
+
+alert(error.message);
+
+return;
+
+}
+
+const user = data.user;
+
+if(user){
+
+const { error: profileError } = await supabase
+
+.from("profiles")
+
+.insert([{
+
+id:user.id,
+
+full_name,
+
+email,
+
+phone,
+
+avatar:null
+
+}]);
+
+if(profileError){
+
+console.log(profileError);
+
+}
+
+}
+
+alert("Account Created Successfully.\nPlease verify your email then login.");
+
+window.location.href = "login.html";
+
+}
+
+</script>
+
+<script type="module" src="auth-navbar.js"></script>
+
+</body>
+</html>

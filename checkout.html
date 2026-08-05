@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Checkout | Animora EG</title>
+
+<link rel="icon" type="image/png" href="logo.png">
+
+<link rel="stylesheet" href="style.css">
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+
+.checkout-page{
+padding-top:140px;
+padding-bottom:100px;
+}
+
+.checkout-grid{
+display:grid;
+grid-template-columns:1.2fr .8fr;
+gap:30px;
+align-items:start;
+}
+
+.box{
+background:#0d0d0d;
+border:1px solid rgba(212,175,55,.15);
+border-radius:24px;
+padding:30px;
+}
+
+.box h2{
+margin-bottom:25px;
+font-size:28px;
+}
+
+.box h3{
+margin:25px 0 15px;
+font-size:18px;
+color:#d4af37;
+}
+
+.input-box{
+margin-bottom:15px;
+}
+
+.input-row{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:15px;
+}
+
+input,
+select,
+textarea{
+width:100%;
+padding:15px;
+background:#111;
+border:1px solid rgba(212,175,55,.15);
+border-radius:12px;
+outline:none;
+color:#fff;
+font-size:15px;
+}
+
+select{
+cursor:pointer;
+}
+
+select option{
+background:#111;
+color:#fff;
+}
+
+textarea{
+resize:none;
+height:110px;
+}
+
+.summary-item{
+display:flex;
+gap:15px;
+padding-bottom:18px;
+margin-bottom:18px;
+border-bottom:1px solid rgba(255,255,255,.08);
+}
+
+.summary-item img{
+width:90px;
+height:90px;
+object-fit:contain;
+background:#111;
+padding:8px;
+border-radius:14px;
+}
+
+.total{
+margin-top:20px;
+font-size:18px;
+line-height:2;
+}
+
+.pay-btn{
+margin-top:25px;
+width:100%;
+}
+
+@media(max-width:900px){
+
+.checkout-grid{
+grid-template-columns:1fr;
+}
+
+.input-row{
+grid-template-columns:1fr;
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="grid-bg"></div>
+
+<nav class="navbar">
+
+<div class="container nav-container">
+
+<div class="logo">
+ANIMORA <span>EG</span>
+</div>
+
+<ul class="nav-links">
+
+<li><a href="index.html">Home</a></li>
+<li><a href="shop.html">Shop</a></li>
+<li><a href="contact.html">Contact</a></li>
+
+</ul>
+
+<div class="nav-icons">
+
+<a href="cart.html">
+<i class="fa-solid fa-cart-shopping"></i>
+</a>
+
+<a href="profile.html">
+<i class="fa-solid fa-user"></i>
+</a>
+
+</div>
+
+<div class="menu-btn" id="menuBtn">
+<i class="fa-solid fa-bars"></i>
+</div>
+
+</div>
+
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+
+<a href="index.html">Home</a>
+<a href="shop.html">Shop</a>
+<a href="contact.html">Contact</a>
+<a href="profile.html">Profile</a>
+
+</div>
+
+<section class="container checkout-page">
+
+<div class="checkout-grid">
+
+<div class="box">
+
+<h2>Checkout</h2>
+
+<h3>Personal Information</h3>
+
+<div class="input-box">
+<input id="name" placeholder="Full Name">
+</div>
+
+<div class="input-row">
+
+<div class="input-box">
+<input id="email" placeholder="Email">
+</div>
+
+<div class="input-box">
+<input id="phone" placeholder="Phone Number">
+</div>
+
+</div>
+
+<h3>Shipping Address</h3>
+
+<div class="input-row">
+
+<div class="input-box">
+
+<select id="governorate">
+
+<option value="">Select Governorate</option>
+
+</select>
+
+</div>
+
+<div class="input-box">
+
+<select id="city">
+
+<option value="">Select City</option>
+
+</select>
+
+</div>
+
+</div>
+
+<div class="input-row">
+
+<div class="input-box">
+<input id="street" placeholder="Street Name">
+</div>
+
+<div class="input-box">
+<input id="building" placeholder="Building Number">
+</div>
+
+</div>
+
+<div class="input-row">
+
+<div class="input-box">
+<input id="apartment" placeholder="Apartment Number">
+</div>
+
+<div class="input-box">
+<input id="floor" placeholder="Floor Number">
+</div>
+
+</div>
+
+<div class="input-box">
+<input id="landmark" placeholder="Nearest Landmark (Optional)">
+</div>
+
+<div class="input-box">
+<textarea id="address" placeholder="Full Address"></textarea>
+</div>
+
+<h3>Order Notes</h3>
+
+<div class="input-box">
+<textarea id="notes" placeholder="Write your order notes..."></textarea>
+</div>
+
+<button class="btn pay-btn" onclick="placeOrder()">
+Place Order
+</button>
+
+</div>
+
+<div class="box">
+
+<h2>Order Summary</h2>
+
+<div id="productsList"></div>
+
+<div class="total" id="totalBox"></div>
+
+</div>
+
+</div>
+
+</section>
+
+
+
+<script type="module">
+
+    import { cities } from "./cities.js";
+
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
+
+const supabase = createClient(
+"https://mpsltocppjctgnwfwgwh.supabase.co",
+"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1wc2x0b2NwcGpjdGdud2Z3Z3doIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE1NDc1NTMsImV4cCI6MjA5NzEyMzU1M30.RzQUfV3KuhfPXa4NvB5jpVOmbBc6fbwbIzSlhvERhcc"
+);
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+let shipping = 0;
+let user = null;
+let shippingData = [];
+
+
+async function init(){
+
+const { data:{session} } = await supabase.auth.getSession();
+
+if(!session){
+
+window.location.href="login.html";
+return;
+
+}
+
+user = session.user;
+
+document.getElementById("email").value = user.email;
+
+await loadGovernorates();
+
+renderSummary();
+
+}
+
+async function loadGovernorates(){
+
+const {data,error}=await supabase
+.from("shipping")
+.select("*")
+.order("governorate",{ascending:true});
+
+if(error){
+
+alert(error.message);
+return;
+
+}
+
+shippingData=data;
+
+const governorate=document.getElementById("governorate");
+
+governorate.innerHTML=
+'<option value="">Select Governorate</option>';
+
+data.forEach(item=>{
+
+governorate.innerHTML+=`
+
+<option
+value="${item.governorate}"
+data-price="${item.price}">
+${item.governorate}
+</option>
+
+`;
+
+});
+
+governorate.onchange=function(){
+
+shipping=Number(
+this.options[this.selectedIndex].dataset.price||0
+);
+
+loadCities(this.value);
+
+renderSummary();
+
+};
+
+}
+
+function loadCities(governorate){
+
+const city=document.getElementById("city");
+
+city.innerHTML=
+'<option value="">Select City</option>';
+
+if(!cities[governorate]) return;
+
+cities[governorate].forEach(item=>{
+
+city.innerHTML+=`
+<option value="${item}">
+${item}
+</option>
+`;
+
+});
+
+}
+
+function renderSummary(){
+
+const box = document.getElementById("productsList");
+
+box.innerHTML = "";
+
+let subtotal = 0;
+
+cart.forEach(item=>{
+
+const qty = item.quantity || item.qty || 1;
+
+subtotal += item.price * qty;
+
+box.innerHTML += `
+
+<div class="summary-item">
+
+<img src="${item.product_image || item.image}">
+
+<div style="width:100%;">
+
+<h4>${item.name}</h4>
+
+<p>Price : ${item.price} EGP</p>
+
+<p>Color : <b>${item.color || "Default"}</b></p>
+
+<p>Quantity : ${qty}</p>
+
+<p><b>Total : ${item.price * qty} EGP</b></p>
+
+</div>
+
+</div>
+
+`;
+
+});
+
+document.getElementById("totalBox").innerHTML = `
+
+<div style="display:flex;justify-content:space-between;">
+<span>Subtotal</span>
+<span>${subtotal} EGP</span>
+</div>
+
+<div style="display:flex;justify-content:space-between;">
+<span>Shipping</span>
+<span>${shipping} EGP</span>
+</div>
+
+<hr style="margin:15px 0;border-color:#222;">
+
+<div style="display:flex;justify-content:space-between;font-size:24px;font-weight:bold;color:#d4af37;">
+<span>Total</span>
+<span>${subtotal+shipping} EGP</span>
+</div>
+
+`;
+
+}
+
+window.placeOrder = async function(){
+
+const name=document.getElementById("name").value.trim();
+
+const email=document.getElementById("email").value.trim();
+
+const phone=document.getElementById("phone").value.trim();
+
+const governorate=document.getElementById("governorate").value;
+
+const city=document.getElementById("city").value;
+
+const street=document.getElementById("street").value.trim();
+
+const building=document.getElementById("building").value.trim();
+
+const apartment=document.getElementById("apartment").value.trim();
+
+const floor=document.getElementById("floor").value.trim();
+
+const landmark=document.getElementById("landmark").value.trim();
+
+const address=document.getElementById("address").value.trim();
+
+const notes=document.getElementById("notes").value.trim();
+
+if(
+!name||
+!email||
+!phone||
+!governorate||
+!city||
+!street||
+!building||
+!apartment||
+!floor||
+!address||
+!notes
+){
+
+alert("Please fill all required fields.");
+
+return;
+
+}
+
+let subtotal=0;
+
+cart.forEach(item=>{
+
+subtotal+=item.price*(item.quantity||item.qty||1);
+
+});
+
+const total=subtotal+shipping;
+
+const {error}=await supabase
+
+.from("orders")
+
+.insert([{
+
+user_id:user.id,
+
+user_name:name,
+
+email,
+
+phone,
+
+governorate,
+
+city,
+
+street,
+
+building,
+
+apartment,
+
+floor,
+
+landmark,
+
+address,
+
+notes,
+
+items:cart,
+
+subtotal,
+
+shipping,
+
+total,
+
+payment_method:"COD",
+
+status:"pending"
+
+}]);
+
+if(error){
+
+alert(error.message);
+
+return;
+
+}
+
+localStorage.removeItem("cart");
+
+alert("Order Placed Successfully 🎉");
+
+window.location.href="profile.html";
+
+};
+
+init();
+
+</script>
+
+<script>
+
+const menuBtn = document.getElementById("menuBtn");
+const mobileMenu = document.getElementById("mobileMenu");
+
+if(menuBtn && mobileMenu){
+
+menuBtn.addEventListener("click",function(){
+
+mobileMenu.classList.toggle("active");
+
+});
+
+document.addEventListener("click",function(e){
+
+if(
+!menuBtn.contains(e.target) &&
+!mobileMenu.contains(e.target)
+){
+
+mobileMenu.classList.remove("active");
+
+}
+
+});
+
+}
+
+</script>
+
+</body>
+
+</html>
